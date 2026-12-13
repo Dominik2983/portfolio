@@ -1,0 +1,10 @@
+{
+  "skryta_videa": [],
+  "kanaly": [
+    { "tvurce": "spajKK",       "tvurce_id": "c1",            "url": "https://www.youtube.com/@spajKK" },
+    { "tvurce": "spajKK Cards", "tvurce_id": "xmvty4z922770", "url": "https://www.youtube.com/@spajkkcards" },
+    { "tvurce": "spajKKCS",     "tvurce_id": "xmvty5thrr6ka", "url": "https://www.youtube.com/@spajKKCS" },
+    { "tvurce": "GenK",         "tvurce_id": "xmvtxzis5qnjp", "url": "https://www.youtube.com/@generacek" },
+    { "tvurce": "luzrovina",    "tvurce_id": "c3",            "url": "https://www.youtube.com/@luzrovina" }
+  ]
+}

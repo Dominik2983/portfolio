@@ -102,6 +102,8 @@ function el(t,p,k){var e=document.createElement(t);if(p)for(var a in p){if(a==="
 function btn(l,f,c){return el("button",{type:"button",class:"btn "+(c||""),text:l,onclick:f});}
 function uid(){return "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function cr(id){return S.creators.filter(function(c){return c.id===id;})[0];}
+var AUTO=[];
+function allV(){return AUTO.concat(S.videos);}
 function vid(id){return S.videos.filter(function(v){return v.id===id;})[0];}
 function plat(u){return /youtu\.?be/.test(u)?"YouTube":/tiktok/.test(u)?"TikTok":/instagram/.test(u)?"Instagram":"Video";}
 function fixUrl(u){u=(u||"").trim();if(u==="#")return u;if(!/^https?:\/\//i.test(u))u="https://"+u;return u;}
@@ -122,7 +124,7 @@ function vcard(v,ctl){
     el("div",{class:"vt",text:v.title}),
     el("div",{class:"vc"},[avatar(c,"xs"),el("span",{text:c?c.name:""})])]);
   var w=el("div",{class:"vw"},[a]);
-  if(V.edit){var b=el("div",{class:"ctl"});(ctl||[]).forEach(function(x){b.appendChild(x);});
+  if(V.edit&&!v.auto){var b=el("div",{class:"ctl"});(ctl||[]).forEach(function(x){b.appendChild(x);});
     b.appendChild(btn("Upravit",function(){videoForm(v);},"ghost sm"));
     b.appendChild(btn("Smazat",function(){confirmDel("Smazat video „"+v.title+"“?",function(){S.videos=S.videos.filter(function(x){return x!==v;});for(var k in S.top)S.top[k]=S.top[k].filter(function(i){return i!==v.id;});dirtyOn();});},"ghost sm"));
     w.appendChild(b);}
@@ -167,12 +169,12 @@ function work(){
   var m=el("main",{class:"wrap"}),T=TYPES.filter(function(t){return t.k===V.type;})[0],c=V.cid?cr(V.cid):null;
   if(!T&&!c){
     m.appendChild(el("section",null,[el("h2",{text:"Moje práce"}),el("div",{class:"cats"},TYPES.map(function(t){
-      var vs=S.videos.filter(function(v){return v.type===t.k;}),n={};vs.forEach(function(v){n[v.cid]=1;});
+      var vs=allV().filter(function(v){return v.type===t.k;}),n={};vs.forEach(function(v){n[v.cid]=1;});
       return el("button",{type:"button",class:"cat",onclick:function(){go({type:t.k,cid:null});}},[el("b",{text:t.n}),el("span",{text:Object.keys(n).length+" tvůrců · "+vs.length+" videí"})]);}))]));
     return m;}
   if(T&&!c){
     m.appendChild(btn("← Moje práce",function(){go({type:null,cid:null});},"crumb"));
-    var ids={};S.videos.forEach(function(v){if(v.type===T.k)ids[v.cid]=(ids[v.cid]||0)+1;});
+    var ids={};allV().forEach(function(v){if(v.type===T.k)ids[v.cid]=(ids[v.cid]||0)+1;});
     var g=el("div",{class:"creators"});
     S.creators.filter(function(x){return ids[x.id];}).forEach(function(x){g.appendChild(creatorTile(x,function(){go({cid:x.id});},ids[x.id]+" videí"));});
     m.appendChild(el("section",null,[el("h2",{text:T.n}),Object.keys(ids).length?g:el("p",{class:"empty",text:"V téhle kategorii zatím nic není."}),V.edit?btn("+ Přidat video",function(){videoForm(null,{type:T.k});}):null]));
@@ -181,7 +183,7 @@ function work(){
   m.appendChild(btn(T?"← "+T.n:"← Moje práce",function(){go(T?{cid:null}:{type:null,cid:null});},"crumb"));
   m.appendChild(el("section",null,[el("div",{class:"who"},[avatar(c,"xl"),el("h2",{text:c.name,class:"nom"})])]));
   (T?[T]:TYPES).forEach(function(t){
-    var vs=S.videos.filter(function(v){return v.cid===c.id&&v.type===t.k});
+    var vs=allV().filter(function(v){return v.cid===c.id&&v.type===t.k});
     if(!vs.length&&!T)return;
     var g=el("div",{class:"grid "+t.k});vs.forEach(function(v){g.appendChild(vcard(v));});
     m.appendChild(el("section",null,[el("h2",{text:t.n}),vs.length?g:el("p",{class:"empty",text:"Zatím tu nic není."}),V.edit?btn("+ Přidat video",function(){videoForm(null,{type:t.k,cid:c.id});}):null]));});
@@ -285,5 +287,6 @@ function save(){
 }
 
 render();
+try{fetch("auto-videos.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.videos&&j.videos.length){AUTO=j.videos.map(function(v){v.auto=true;v.thumb=v.thumb||"";return v;});render();}}).catch(function(){});}catch(e){}
 (function(){try{if(!window.claude||!claude.use)return;claude.use("user").then(function(u){if(!u)return;return Promise.all([u.canEdit(),u.isOwner()]).then(function(r){if(r[0]||r[1]){CAN=true;V.edit=wasEdit;render();}});}).catch(function(){});}catch(e){}})();
 </script></body></html>
